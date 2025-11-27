@@ -1,0 +1,66 @@
+import numpy as np
+import librosa
+import tensorflow as tf
+from tensorflow.keras import layers, models
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelBinarizer
+
+# Data Loading and Preprocessing
+def load_physionet_dataset(path):
+    import os
+    labels = []
+    features = []
+
+    for file in os.listdir(path):
+        if file.endswith(".wav"):
+            label = "normal" if "normal" in file else "abnormal"
+            y, sr = librosa.load(os.path.join(path, file), sr=None)
+            mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=40)
+            features.append(np.mean(mfcc.T, axis=0))
+            labels.append(label)
+
+    return np.array(features), np.array(labels)
+
+def preprocess_data(features, labels):
+    lb = LabelBinarizer()
+    labels = lb.fit_transform(labels)
+    return train_test_split(features, labels, test_size=0.2, random_state=42)
+
+# Transformer Model Definition
+def build_transformer_model(input_shape, num_classes):
+    inputs = tf.keras.Input(shape=input_shape)
+
+    # Positional Encoding
+    position_encoding = layers.Embedding(input_dim=input_shape[0], output_dim=64)(inputs)
+    x = layers.Add()([inputs, position_encoding])
+
+    # Transformer Encoder
+    x = layers.MultiHeadAttention(num_heads=4, key_dim=64)(x, x)
+    x = layers.LayerNormalization()(x)
+    x = layers.Dense(128, activation='relu')(x)
+
+    # Flatten and Classify
+    x = layers.GlobalAveragePooling1D()(x)
+    outputs = layers.Dense(num_classes, activation='softmax')(x)
+
+    model = models.Model(inputs, outputs)
+    return model
+
+# Compile and Train
+def train_model(model, train_data, train_labels, val_data, val_labels):
+    model.compile(optimizer='adam',
+                  loss='categorical_crossentropy',
+                  metrics=['accuracy'])
+    model.fit(train_data, train_labels, validation_data=(val_data, val_labels), epochs=20, batch_size=32)
+
+# Main Script
+if __name__ == "__main__":
+    dataset_path = "./physionet2016"  # Path to your downloaded dataset
+    features, labels = load_physionet_dataset(dataset_path)
+    train_data, val_data, train_labels, val_labels = preprocess_data(features, labels)
+
+    input_shape = train_data.shape[1:]
+    num_classes = train_labels.shape[1]
+
+    model = build_transformer_model(input_shape, num_classes)
+    train_model(model, train_data, train_labels, val_data, val_labels)

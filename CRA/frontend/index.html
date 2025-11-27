@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio Rhythm Analysis</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"> <!-- Icons -->
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-heartbeat"></i> Cardio Rhythm Analysis</h1>
+        <p>Accurate, AI-powered heart sound analysis</p>
+    </header>
+    <main>
+        <div class="upload-section">
+            <h2><i class="fas fa-stethoscope icon"></i>Upload Your Heart Sound</h2>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <input type="file" id="fileInput" name="file" accept=".wav" required>
+                <button type="submit">Analyze</button>
+            </form>
+        </div>
+        <div class="output-section" id="outputSection">
+            <h2><i class="fas fa-file-medical icon"></i>Analysis Results</h2>
+            <p id="outputText">Results will appear here after analysis.</p>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2025 Cardio Rhythm Analysis Tool | Powered by AI</p>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
